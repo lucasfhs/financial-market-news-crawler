@@ -175,4 +175,3 @@ O `published_at` é sempre convertido para o horário de São Paulo (`America/Sa
 - Sitemaps `.xml.gz` não são suportados.
 - A extração do texto é genérica: pode trazer uma bio curta do autor no fim e só pega a parte aberta de notícias com paywall.
 - Antes de adicionar um portal novo, compare o horário do sitemap com o `article:published_time` de 2 ou 3 notícias para saber se ele precisa de `utc_mislabeled=true`.
-# financial-market-news-crawler
