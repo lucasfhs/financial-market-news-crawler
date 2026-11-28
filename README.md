@@ -4,7 +4,7 @@
 
 ## English
 
-A Scrapy spider that collects the **titles of the news published on a given day** by Brazilian financial news portals. It reads the portal's [news sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap) instead of scraping its pages, so a single request is usually enough per portal.
+A Scrapy spider that collects the **title and text of the news published on a given day** by Brazilian financial news portals. It uses the portal's [news sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap) to find the day's articles, then opens each one to read its text.
 
 ### Setup
 
@@ -50,7 +50,8 @@ eval "$(jq -r '.["InfoMoney"]' commands.json)"
   {
     "title": "Dia de Sorte: confira o resultado do concurso 1358 sorteado nesta sexta-feira (27)",
     "url": "https://www.infomoney.com.br/consumo/dia-de-sorte-confira-o-resultado-do-concurso-1358-sorteado-nesta-sexta-feira-27/",
-    "published_at": "2026-11-27T21:31:31-03:00"
+    "published_at": "2026-11-27T21:31:31-03:00",
+    "text": "Paragraph one...\n\nParagraph two..."
   }
 ]
 ```
@@ -72,9 +73,10 @@ eval "$(jq -r '.["InfoMoney"]' commands.json)"
 
 ### How it works
 
-- **News sitemap:** title and publication date come straight from the sitemap.
+- **News sitemap:** title and publication date come straight from the sitemap; the article page is opened only for the text.
 - **Sitemap index:** child sitemaps are followed only if their `lastmod` is on or after the target day.
-- **Regular sitemap** (no title or publication date): `lastmod` is used as a first filter, then each article page is opened to read `article:published_time` and `og:title`. This works, but it costs one request per article.
+- **Regular sitemap** (no title or publication date): `lastmod` is used as a first filter, then each article page is opened to read `article:published_time` and `og:title`. Slower, since many candidates end up on other days.
+- **Text:** the spider picks the element holding most of the page's paragraph text and returns its paragraphs, separated by a blank line. Paragraphs under 25 characters (e.g. "Publicidade") are dropped.
 - A browser `User-Agent` is sent because some portals (behind Cloudflare) return `403` to Scrapy's default one. `robots.txt` is respected.
 
 ### Limitations
@@ -83,13 +85,14 @@ eval "$(jq -r '.["InfoMoney"]' commands.json)"
 - CNN Brasil's sitemap covers every section, not only business news.
 - Non-news pages that appear in a sitemap (e.g. lottery results on InfoMoney) are not filtered out.
 - `.xml.gz` sitemaps are not supported.
+- Text extraction is generic: it may include a short author bio at the end, and it gets only the free part of paywalled articles.
 - Before adding a new portal, compare the sitemap time with the article's `article:published_time` on 2 or 3 articles to know whether it needs `utc_mislabeled=true`.
 
 ---
 
 ## Português
 
-Um spider Scrapy que coleta os **títulos das notícias publicadas em um dia** por portais brasileiros de finanças. Ele lê o [sitemap de notícias](https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap) do portal em vez de raspar as páginas, então normalmente basta uma requisição por portal.
+Um spider Scrapy que coleta o **título e o texto das notícias publicadas em um dia** por portais brasileiros de finanças. Ele usa o [sitemap de notícias](https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap) do portal para achar as notícias do dia e depois abre cada uma para ler o texto.
 
 ### Instalação
 
@@ -135,7 +138,8 @@ eval "$(jq -r '.["InfoMoney"]' commands.json)"
   {
     "title": "Dia de Sorte: confira o resultado do concurso 1358 sorteado nesta sexta-feira (27)",
     "url": "https://www.infomoney.com.br/consumo/dia-de-sorte-confira-o-resultado-do-concurso-1358-sorteado-nesta-sexta-feira-27/",
-    "published_at": "2026-11-27T21:31:31-03:00"
+    "published_at": "2026-11-27T21:31:31-03:00",
+    "text": "Primeiro parágrafo...\n\nSegundo parágrafo..."
   }
 ]
 ```
@@ -157,9 +161,10 @@ O `published_at` é sempre convertido para o horário de São Paulo (`America/Sa
 
 ### Como funciona
 
-- **Sitemap de notícias:** título e data de publicação vêm direto do sitemap.
+- **Sitemap de notícias:** título e data de publicação vêm direto do sitemap; a página da notícia só é aberta para pegar o texto.
 - **Índice de sitemaps:** só segue os sub-sitemaps com `lastmod` igual ou depois do dia pedido.
-- **Sitemap comum** (sem título nem data de publicação): usa o `lastmod` como primeiro filtro e depois abre cada notícia para ler o `article:published_time` e o `og:title`. Funciona, mas faz uma requisição por notícia.
+- **Sitemap comum** (sem título nem data de publicação): usa o `lastmod` como primeiro filtro e depois abre cada notícia para ler o `article:published_time` e o `og:title`. É mais lento, porque muitas candidatas acabam sendo de outros dias.
+- **Texto:** o spider escolhe o elemento com mais texto em parágrafos na página e devolve esses parágrafos, separados por uma linha em branco. Parágrafos com menos de 25 caracteres (como "Publicidade") são descartados.
 - Envia um `User-Agent` de navegador, porque alguns portais (atrás da Cloudflare) devolvem `403` para o padrão do Scrapy. O `robots.txt` é respeitado.
 
 ### Limitações
@@ -168,5 +173,6 @@ O `published_at` é sempre convertido para o horário de São Paulo (`America/Sa
 - O sitemap da CNN Brasil traz todas as editorias, não só economia.
 - Páginas que não são notícia mas aparecem no sitemap (como resultados de loteria no InfoMoney) não são filtradas.
 - Sitemaps `.xml.gz` não são suportados.
+- A extração do texto é genérica: pode trazer uma bio curta do autor no fim e só pega a parte aberta de notícias com paywall.
 - Antes de adicionar um portal novo, compare o horário do sitemap com o `article:published_time` de 2 ou 3 notícias para saber se ele precisa de `utc_mislabeled=true`.
 # financial-market-news-crawler
