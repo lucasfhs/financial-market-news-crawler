@@ -1,5 +1,3 @@
-# investnews
-
 [English](#english) · [Português](#português)
 
 ---

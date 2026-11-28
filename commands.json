@@ -1,0 +1,10 @@
+{
+  "InfoMoney": "scrapy runspider financial_crawler.py -a sitemap_url=https://www.infomoney.com.br/news-sitemap.xml -a output_dir=output",
+  "Valor Econômico": "scrapy runspider financial_crawler.py -a sitemap_url=https://valor.globo.com/sitemap/valor/news.xml -a output_dir=output",
+  "CNN Brasil": "scrapy runspider financial_crawler.py -a sitemap_url=https://admin.cnnbrasil.com.br/sitemap-news.xml -a output_dir=output",
+  "InvestNews": "scrapy runspider financial_crawler.py -a sitemap_url=https://investnews.com.br/sitemap-news.xml -a output_dir=output",
+  "Seu Dinheiro": "scrapy runspider financial_crawler.py -a sitemap_url=https://www.seudinheiro.com/news-sitemap.xml -a output_dir=output",
+  "Bloomberg Línea": "scrapy runspider financial_crawler.py -a \"sitemap_url=https://www.bloomberglinea.com.br/arc/outboundfeeds/news-sitemap.xml/?outputType=xml\" -a output_dir=output",
+  "Brazil Journal": "scrapy runspider financial_crawler.py -a sitemap_url=https://braziljournal.com/google-news.xml -a output_dir=output",
+  "Suno": "scrapy runspider financial_crawler.py -a sitemap_url=https://www.suno.com.br/noticias/news-sitemap.xml -a utc_mislabeled=true -a output_dir=output"
+}
